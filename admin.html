@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f1d">
+<title>Collection Admin • The Themysciran Chronicles</title>
+<style>
+:root{--bg-main:#0a0f1d;--bg-card:#121b2f;--bg-accent:#0e1626;--border-color:#22324e;--text-main:#f8fafc;--text-muted:#94a3b8;--text-glow:#fde047;--accent-gold:#f59e0b;--accent-red:#e11d48;--accent-blue:#2563eb;--accent-warning:#fbbf24;--success:#34d399}*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg-main);color:var(--text-main);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}.wrap{max-width:980px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}.top h1{font-size:clamp(22px,5vw,32px);margin:0;color:var(--text-glow)}a{color:var(--text-glow)}.panel{background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:18px;margin:0 0 18px;box-shadow:0 4px 16px #0005}.panel h2{font-size:18px;margin:0 0 14px;color:#fff}.settings summary{cursor:pointer;color:var(--accent-gold);font-weight:700}.settings[open] summary{margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-weight:650;color:#dbe4f3}input,textarea{width:100%;padding:11px 12px;border:1px solid #354866;border-radius:5px;background:#080d19;color:var(--text-main);font:inherit}input:focus,textarea:focus{outline:2px solid var(--accent-gold);outline-offset:1px}textarea{min-height:110px;resize:vertical}.help{font-size:12px;color:var(--text-muted);margin:6px 0 0}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}button{border:1px solid transparent;border-radius:5px;padding:10px 14px;background:var(--accent-gold);color:#111827;font:inherit;font-weight:750;cursor:pointer;min-height:42px}button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:wait}.secondary{background:#1b2a43;color:#e5edf9;border-color:#354866}.danger{background:#8f1730;color:white}.status{min-height:24px;margin:10px 0 0;color:var(--text-muted)}.status.error{color:#fca5a5}.status.ok{color:var(--success)}.items{display:grid;gap:10px}.item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-accent)}.thumb{width:76px;height:76px;object-fit:cover;border:1px solid var(--accent-gold);border-radius:4px;background:#050811}.item h3{margin:0;color:white;font-size:15px;overflow-wrap:anywhere}.meta{color:var(--text-muted);font-size:13px}.item-actions{display:flex;gap:7px}.item-actions button{padding:7px 10px;min-height:38px}.image-preview{display:none;max-width:120px;max-height:120px;object-fit:contain;margin-top:8px;border:1px solid var(--border-color);border-radius:5px}.keep-image{display:none;margin-top:8px;color:var(--text-muted);font-size:13px}.hidden{display:none!important}.warning{color:var(--accent-warning)}@media(max-width:620px){body{padding:10px}.panel{padding:14px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.item{grid-template-columns:58px minmax(0,1fr)}.thumb{width:58px;height:58px}.item-actions{grid-column:1/-1;justify-content:flex-end}.top{align-items:flex-start;flex-direction:column}.item h3{font-size:14px}} 
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><h1>Collection Admin</h1><a href="index.html">← View catalog</a></header>
+  <details class="panel settings" id="settings">
+    <summary>GitHub connection settings</summary>
+    <div class="grid">
+      <div class="field"><label for="owner">Owner</label><input id="owner" autocomplete="off" value="1990oktexas"></div>
+      <div class="field"><label for="repo">Repository</label><input id="repo" autocomplete="off" value="wonder-woman-collection"></div>
+      <div class="field"><label for="branch">Branch</label><input id="branch" autocomplete="off" value="main"></div>
+      <div class="field"><label for="token">Fine-grained Personal Access Token</label><input id="token" type="password" autocomplete="new-password" placeholder="github_pat_…"></div>
+    </div>
+    <p class="help">Create a fine-grained token with Contents: Read and write access for this repository. The token is saved only in this browser's localStorage. This page has no login wall.</p>
+    <div class="actions"><button type="button" class="secondary" id="save-settings">Save settings</button></div>
+  </details>
+
+  <section class="panel">
+    <h2 id="form-title">Add collection item</h2>
+    <form id="item-form">
+      <div class="grid">
+        <div class="field"><label for="title">Title</label><input id="title" required maxlength="300"></div>
+        <div class="field"><label for="category">Category / Lot</label><input id="category" required maxlength="120" placeholder="LOT 01"></div>
+        <div class="field"><label for="estimate">Estimated Value</label><input id="estimate" maxlength="160" placeholder="$18 – $35"></div>
+        <div class="field full"><label for="description">Description</label><textarea id="description" required maxlength="5000"></textarea></div>
+        <div class="field full"><label for="image">PNG / JPG image</label><input id="image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" capture="environment"><p class="help">On mobile, choose the camera or an existing photo. Leave this blank when editing to keep the current image.</p><img id="image-preview" class="image-preview" alt="Selected image preview"><div class="keep-image" id="keep-image"></div></div>
+      </div>
+      <div class="actions"><button type="submit" id="submit-item">Add item</button><button type="button" class="secondary hidden" id="cancel-edit">Cancel edit</button></div>
+    </form>
+    <p class="status" id="form-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Existing items <span class="meta" id="item-count"></span></h2>
+    <div class="items" id="items"><p class="meta">Loading items.json…</p></div>
+    <p class="status" id="list-status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const keys = {owner:'wonderwoman.owner', repo:'wonderwoman.repo', token:'wonderwoman.token'};
+  const els = {owner:$('owner'),repo:$('repo'),branch:$('branch'),token:$('token')};
+  let items = [];
+  let itemsSha = null;
+  let editingIndex = null;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const message = (el, text, kind='') => { el.textContent = text; el.className = 'status' + (kind ? ' ' + kind : ''); };
+
+  Object.entries(keys).forEach(([name,key]) => { const saved=localStorage.getItem(key); if(saved !== null) els[name].value=saved; });
+  $('save-settings').addEventListener('click', () => {
+    Object.entries(keys).forEach(([name,key]) => localStorage.setItem(key,els[name].value.trim()));
+    message($('form-status'),'GitHub settings saved in this browser.','ok');
+  });
+  function config() {
+    const owner=els.owner.value.trim(), repo=els.repo.value.trim(), branch=els.branch.value.trim(), token=els.token.value.trim();
+    if(!owner || !repo || !branch || !token) throw new Error('Enter owner, repository, branch, and token in GitHub connection settings.');
+    Object.entries(keys).forEach(([name,key]) => localStorage.setItem(key,els[name].value.trim()));
+    return {owner,repo,branch,token};
+  }
+  async function github(path, options={}) {
+    const c=config();
+    const response=await fetch('https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+path.split('/').map(encodeURIComponent).join('/'), {
+      ...options, headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28',...(options.headers||{})}
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.message || `GitHub API error (${response.status}).`);
+    return data;
+  }
+  async function loadItems() {
+    const c=config();
+    const response=await fetch(`https://raw.githubusercontent.com/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${encodeURIComponent(c.branch)}/items.json?cache=${Date.now()}`,{cache:'no-store'});
+    if(!response.ok) throw new Error('Could not load items.json ('+response.status+').');
+    const data=await response.json();
+    if(!Array.isArray(data)) throw new Error('items.json must contain a JSON array.');
+    items=data;
+    try { const file=await github('items.json'); itemsSha=file.sha; } catch(error) { itemsSha=null; }
+    renderItems();
+  }
+  function renderItems() {
+    $('item-count').textContent=`(${items.length})`;
+    if(!items.length){$('items').innerHTML='<p class="meta">No collection items yet.</p>';return;}
+    $('items').innerHTML=items.map((item,index)=>`<article class="item"><img class="thumb" src="${esc(item.image)}" alt=""><div><h3>${esc(item.title)}</h3><div class="meta">${esc(item.category)}${item.estimate ? ' · '+esc(item.estimate) : ''}</div></div><div class="item-actions"><button type="button" class="secondary" data-edit="${index}">Edit</button><button type="button" class="danger" data-delete="${index}">Delete</button></div></article>`).join('');
+  }
+  async function saveItems(nextItems, successText) {
+    const c=config();
+    const latest=await github('items.json');
+    const body={message:'Update collection catalog items',content:btoa(unescape(encodeURIComponent(JSON.stringify(nextItems,null,2)+'\n'))),branch:c.branch,sha:latest.sha};
+    const saved=await github('items.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    items=nextItems;itemsSha=saved.content?.sha || null;renderItems();message($('form-status'),successText,'ok');message($('list-status'),'');
+  }
+  function safeFilename(name) {
+    const ext=(name.toLowerCase().match(/\.(png|jpe?g)$/)||[])[1];
+    if(!ext) throw new Error('Choose a PNG or JPG image.');
+    const clean=name.replace(/\.[^.]+$/,'').normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'collection-item';
+    return `images/${clean}-${Date.now()}.${ext==='jpeg'?'jpg':ext}`;
+  }
+  async function uploadImage(file) {
+    if(!/^image\/(png|jpeg)$/.test(file.type)) throw new Error('Only PNG and JPG images are supported.');
+    const path=safeFilename(file.name);
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file);});
+    const base64=String(dataUrl).split(',')[1];
+    await github(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Add collection image ${path}`,content:base64,branch:config().branch})});
+    return path;
+  }
+  function resetForm() { editingIndex=null;$('item-form').reset();$('form-title').textContent='Add collection item';$('submit-item').textContent='Add item';$('cancel-edit').classList.add('hidden');$('image-preview').style.display='none';$('keep-image').style.display='none'; }
+  $('image').addEventListener('change',()=>{const file=$('image').files[0];const preview=$('image-preview');if(!file){preview.style.display='none';return;}preview.src=URL.createObjectURL(file);preview.style.display='block';});
+  $('cancel-edit').addEventListener('click',resetForm);
+  $('item-form').addEventListener('submit',async event=>{
+    event.preventDefault();const button=$('submit-item');button.disabled=true;message($('form-status'),'Saving item…');
+    try {
+      const existing=editingIndex===null?null:items[editingIndex];
+      const file=$('image').files[0];
+      let image=existing?.image;
+      if(file) image=await uploadImage(file);
+      if(!image) throw new Error('Choose a PNG or JPG image for this item.');
+      const item={image,title:$('title').value.trim(),category:$('category').value.trim(),description:$('description').value.trim()};
+      const estimate=$('estimate').value.trim();if(estimate) item.estimate=estimate;
+      const next=items.slice();
+      if(editingIndex===null) next.push(item); else next[editingIndex]=item;
+      await saveItems(next,editingIndex===null?'Item added to the bottom of items.json.':'Item updated.');resetForm();
+    } catch(error) { message($('form-status'),error.message,'error'); }
+    finally {button.disabled=false;}
+  });
+  $('items').addEventListener('click',async event=>{
+    const edit=event.target.closest('[data-edit]');const del=event.target.closest('[data-delete]');
+    if(edit){const index=Number(edit.dataset.edit),item=items[index];editingIndex=index;$('title').value=item.title||'';$('category').value=item.category||'';$('estimate').value=item.estimate||'';$('description').value=item.description||'';$('form-title').textContent='Edit collection item';$('submit-item').textContent='Save changes';$('cancel-edit').classList.remove('hidden');$('image-preview').style.display='none';$('keep-image').textContent=`Current image will be kept unless you choose another: ${item.image||''}`;$('keep-image').style.display='block';window.scrollTo({top:0,behavior:'smooth'});return;}
+    if(del){const index=Number(del.dataset.delete);if(!confirm(`Delete “${items[index].title}” from the collection? This does not delete its image file.`))return;message($('list-status'),'Deleting item…');try{const next=items.filter((_,i)=>i!==index);await saveItems(next,'Item deleted.');}catch(error){message($('list-status'),error.message,'error');}}
+  });
+  loadItems().catch(error=>{ $('items').innerHTML='<p class="warning">Could not load items.json. Check the connection settings and make sure items.json exists in the configured branch.</p>';message($('list-status'),error.message,'error'); });
+})();
+</script>
+</body>
+</html>
